@@ -96,5 +96,11 @@ public class Affectation {
         return etat;
     }
 
-
+    public boolean enregistrerDecision(boolean validation) {
+        EtatAffectation decision = validation ? EtatAffectation.VALIDEE : EtatAffectation.REFUSEE;
+        if (etat == EtatAffectation.PROPOSEE) {
+            etat = decision;
+        }
+        return etat == decision;
+    }
 }

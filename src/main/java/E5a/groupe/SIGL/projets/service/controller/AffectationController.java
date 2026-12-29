@@ -3,6 +3,7 @@ package E5a.groupe.SIGL.projets.service.controller;
 import E5a.groupe.SIGL.projets.service.service.AffectationService;
 import E5a.groupe.SIGL.projets.service.service.AffectationService.AffectationVue;
 import E5a.groupe.SIGL.projets.service.service.AffectationService.AuteurAffectation;
+import E5a.groupe.SIGL.projets.service.service.AffectationService.DecisionVue;
 import E5a.groupe.SIGL.projets.service.service.ApprentisClient.PeriodeCalendrier;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -12,8 +13,11 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -52,6 +56,13 @@ public class AffectationController {
                 demande.taux(), demande.dateDebut(), demande.dateFin());
     }
 
+    @PatchMapping("/{idAffectation}/decision")
+    public DecisionVue decider(@AuthenticationPrincipal Jwt jeton, @PathVariable UUID idProjet,
+            @PathVariable UUID idAffectation, @Valid @RequestBody DecisionAffectationRequest demande) {
+        return affectationService.decider(idProjet, idAffectation, ProjetController.idUtilisateur(jeton),
+                demande.decision() == DecisionAffectation.VALIDER, jeton.getTokenValue());
+    }
+
     private static AuteurAffectation auteur(JwtAuthenticationToken authentification) {
         boolean administrateur = authentification.getAuthorities().stream()
                 .anyMatch(role -> "ROLE_ADMIN".equals(role.getAuthority()));
@@ -64,5 +75,11 @@ public class AffectationController {
             @NotNull LocalDate dateDebut, @NotNull LocalDate dateFin) {
     }
 
+    public record DecisionAffectationRequest(@NotNull DecisionAffectation decision) {
+    }
 
+    public enum DecisionAffectation {
+        VALIDER,
+        REFUSER
+    }
 }

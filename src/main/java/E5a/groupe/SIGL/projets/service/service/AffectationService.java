@@ -64,6 +64,28 @@ public class AffectationService {
         });
     }
 
+    public DecisionVue decider(UUID idProjet, UUID idAffectation, UUID idMaitre, boolean validation, String jeton) {
+        UUID idApprenti = chargerAffectation(idProjet, idAffectation).getIdApprenti();
+        ProfilApprenti profil = apprentisClient.lireProfil(idApprenti, jeton);
+        if (!idMaitre.equals(profil.idMaitreApprentissage())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Affectation introuvable pour ce maître");
+        }
+
+        return transaction.execute(statut -> {
+            affectationRepository.verrouillerAffectations(idApprenti.hashCode());
+            Affectation affectation = chargerAffectation(idProjet, idAffectation);
+            if (!affectation.enregistrerDecision(validation)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Une autre décision est déjà enregistrée");
+            }
+            return new DecisionVue(affectation.getIdAffectation(), affectation.getEtat());
+        });
+    }
+
+    private Affectation chargerAffectation(UUID idProjet, UUID idAffectation) {
+        return affectationRepository.findByIdAffectationAndProjet_IdProjet(idAffectation, idProjet)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Affectation introuvable"));
+    }
+
     private Projet chargerProjetPourAffectation(UUID idProjet, AuteurAffectation auteur) {
         return auteur.administrateur() ? projetService.chargerProjet(idProjet)
                 : projetService.chargerProjetDuChef(idProjet, auteur.id());
@@ -99,6 +121,9 @@ public class AffectationService {
     }
 
     public record AuteurAffectation(UUID id, boolean administrateur, String jeton) {
+    }
+
+    public record DecisionVue(UUID idAffectation, EtatAffectation etat) {
     }
 
     public record AffectationVue(UUID idAffectation, UUID idApprenti, String role, int taux,

@@ -7,9 +7,12 @@ import org.springframework.data.jpa.repository.Query;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface AffectationRepository extends JpaRepository<Affectation, UUID> {
+
+    Optional<Affectation> findByIdAffectationAndProjet_IdProjet(UUID idAffectation, UUID idProjet);
 
     @Query("""
             select a from Affectation a
