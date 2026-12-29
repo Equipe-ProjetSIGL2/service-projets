@@ -58,5 +58,8 @@ public class ProjetService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Projet introuvable"));
     }
 
-
+    Projet chargerProjet(UUID idProjet) {
+        return projetRepository.findById(idProjet)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Projet introuvable"));
+    }
 }
