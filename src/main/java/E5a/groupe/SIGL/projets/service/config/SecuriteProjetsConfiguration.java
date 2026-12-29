@@ -30,6 +30,7 @@ public class SecuriteProjetsConfiguration {
                 .authorizeHttpRequests(acces -> acces
                         .requestMatchers(HttpMethod.POST, "/api/projets").hasRole("CP")
                         .requestMatchers(HttpMethod.PATCH, "/api/projets/*/visibilite").hasRole("CP")
+                        .requestMatchers("/api/projets/*/equipes", "/api/projets/*/equipes/**").hasRole("CP")
                         .anyRequest().denyAll());
 
         JwtDecoder decodeur = decodageJwt.getIfAvailable();
