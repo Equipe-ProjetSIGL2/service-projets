@@ -29,6 +29,8 @@ public class SecuriteProjetsConfiguration {
                 .exceptionHandling(erreurs -> erreurs.authenticationEntryPoint(new BearerTokenAuthenticationEntryPoint()))
                 .authorizeHttpRequests(acces -> acces
                         .requestMatchers(HttpMethod.POST, "/api/projets").hasRole("CP")
+                        .requestMatchers(HttpMethod.GET, "/api/projets", "/api/projets/*")
+                        .hasAnyRole("CP", "COL", "DIR", "RH", "MA", "AP", "APPRENTI", "ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/projets/*/visibilite").hasRole("CP")
                         .requestMatchers("/api/projets/*/equipes", "/api/projets/*/equipes/**").hasRole("CP")
                         .anyRequest().denyAll());
