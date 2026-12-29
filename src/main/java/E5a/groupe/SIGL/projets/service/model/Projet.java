@@ -111,6 +111,13 @@ public class Projet {
         return visibilite;
     }
 
+    public void modifierVisibilite(VisibiliteProjet visibilite) {
+        if (visibilite == null) {
+            throw new IllegalArgumentException("Le niveau de visibilité est obligatoire");
+        }
+        this.visibilite = visibilite;
+    }
+
     public EtatProjet getEtat() {
         return etat;
     }

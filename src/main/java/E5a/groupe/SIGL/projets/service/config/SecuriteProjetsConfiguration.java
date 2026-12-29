@@ -29,6 +29,7 @@ public class SecuriteProjetsConfiguration {
                 .exceptionHandling(erreurs -> erreurs.authenticationEntryPoint(new BearerTokenAuthenticationEntryPoint()))
                 .authorizeHttpRequests(acces -> acces
                         .requestMatchers(HttpMethod.POST, "/api/projets").hasRole("CP")
+                        .requestMatchers(HttpMethod.PATCH, "/api/projets/*/visibilite").hasRole("CP")
                         .anyRequest().denyAll());
 
         JwtDecoder decodeur = decodageJwt.getIfAvailable();

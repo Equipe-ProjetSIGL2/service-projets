@@ -3,8 +3,10 @@ package E5a.groupe.SIGL.projets.service.service;
 import E5a.groupe.SIGL.projets.service.model.Projet;
 import E5a.groupe.SIGL.projets.service.model.VisibiliteProjet;
 import E5a.groupe.SIGL.projets.service.repository.ProjetRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -24,6 +26,18 @@ public class ProjetService {
             VisibiliteProjet visibilite) {
         Projet projet = new Projet(nom, description, client, dateDebut, dateFin, visibilite, idChefProjet);
         return projetRepository.save(projet);
+    }
+
+    @Transactional
+    public Projet modifierVisibilite(UUID idProjet, UUID idChefProjet, VisibiliteProjet visibilite) {
+        Projet projet = chargerProjetDuChef(idProjet, idChefProjet);
+        projet.modifierVisibilite(visibilite);
+        return projet;
+    }
+
+    Projet chargerProjetDuChef(UUID idProjet, UUID idChefProjet) {
+        return projetRepository.findByIdProjetAndIdChefProjet(idProjet, idChefProjet)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Projet introuvable"));
     }
 
 

@@ -12,6 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -41,6 +43,13 @@ public class ProjetController {
                 .body(ProjetResponse.depuis(projet));
     }
 
+    @PatchMapping("/{idProjet}/visibilite")
+    public ProjetResponse modifierVisibilite(@AuthenticationPrincipal Jwt jeton, @PathVariable UUID idProjet,
+            @Valid @RequestBody VisibiliteProjetRequest demande) {
+        return ProjetResponse.depuis(
+                projetService.modifierVisibilite(idProjet, idUtilisateur(jeton), demande.visibilite()));
+    }
+
     static UUID idUtilisateur(Jwt jeton) {
         String sujet = jeton.getSubject();
         if (sujet != null) {
@@ -60,6 +69,9 @@ public class ProjetController {
             @NotNull LocalDate dateDebut,
             @NotNull LocalDate dateFin,
             VisibiliteProjet visibilite) {
+    }
+
+    public record VisibiliteProjetRequest(@NotNull VisibiliteProjet visibilite) {
     }
 
     public record ProjetResponse(
